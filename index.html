@@ -1,7 +1,14 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <title>Balázs Bencs'</title>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A timeline comparing notable Swedish and Hungarian inventions." />
+    <title>Balázs Bencs — Swedish &amp; Hungarian Inventions</title>
     <load-resources></load-resources>
     <script
       src="../../frame.webcomponent.js"
@@ -10,22 +17,21 @@
       rel="stylesheet"
       href="timeline.css" />
   </head>
-  <body>
+  <body class="app-body">
     <frame-component
       type="header"
-      home-text="It can come in handy at any time.">
+      home-text="Swedish & Hungarian inventions">
     </frame-component>
-    <main class="container">
-      <div class="row">
-        <div class="col">
-          <h2>Swedish and Hungarian inventions</h2>
-        </div>
+    <main class="container app-main">
+      <div class="section-title text-center mb-4">
+        <h1 class="display-5 fw-bold text-dark">Swedish and Hungarian inventions</h1>
+        <p class="lead text-muted">A chronological comparison of remarkable innovations from both countries.</p>
       </div>
       <div class="row">
         <timeline-component></timeline-component>
       </div>
     </main>
-    <frame-component type="footer"> </frame-component>
+    <frame-component type="footer"></frame-component>
     <script src="../../resources.webcomponent.js"></script>
     <script src="timeline.js"></script>
   </body>

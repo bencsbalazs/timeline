@@ -4,22 +4,23 @@ class TimelineComponent extends HTMLElement {
   }
 
   loadInventionsData = async () => {
-    const src = this.getAttribute("src") || '/app/goodtoknow/timeline/inventions.json';
+    const src = this.getAttribute('src') || './inventions.json';
     try {
-      await fetch(
-        (window.location.protocol === 'http:' ? 'http://127.0.0.1:5500/' : 'https://bencsbalazs.github.io/') +
-          src
-      )
-      .then((response) => response.json())
-      .then(data => {
-          this.drawTimeline(data);
-        });
+      const response = await fetch(src);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      this.drawTimeline(data);
     } catch (error) {
       console.error('Error loading inventions:', error);
     }
   };
 
   drawTimeline = inventions => {
+    const timelineEl = this.querySelector('.timeline');
+    if (!timelineEl) return;
+
     inventions.forEach(item => {
       const side = item.country === 'sweden' ? 'left' : 'right';
       const cardWrapper = document.createElement('div');
@@ -34,42 +35,33 @@ class TimelineComponent extends HTMLElement {
       cardTitle.textContent = item.title;
 
       const cardSub = document.createElement('h6');
-      cardSub.classList.add('text-muted', 'mb-2');
+      cardSub.classList.add('text-muted', 'small', 'mb-2');
       cardSub.textContent = `${item.inventor} – ${item.year}`;
 
       const cardText = document.createElement('p');
       cardText.classList.add('mb-0');
       cardText.textContent = item.description;
 
-      card.appendChild(cardTitle);
-      card.appendChild(cardSub);
-      card.appendChild(cardText);
+      card.append(cardTitle, cardSub, cardText);
       cardWrapper.appendChild(card);
-      document.querySelector('.timeline').appendChild(cardWrapper);
+      timelineEl.appendChild(cardWrapper);
     });
   };
 
   async connectedCallback() {
-    const styleLink = document.createElement('link');
-    styleLink.rel = 'stylesheet';
-    styleLink.href = 'timeline.css';
     const container = document.createElement('div');
-    container.classList.add('container', 'py-5');
+    container.classList.add('container', 'py-2');
     const timeline = document.createElement('div');
     timeline.classList.add('timeline');
     container.appendChild(timeline);
-    this.append(styleLink, container);
-    this.loadInventionsData();
-    // Load AOS JS in light DOM
-    if (!window.AOS) {
-      const aosScript = document.createElement('script');
-      aosScript.src = 'https://unpkg.com/aos@2.3.1/dist/aos.js';
-      document.body.appendChild(aosScript);
-      aosScript.onload = () => AOS.init();
-    } else {
-      AOS.init();
+    this.append(container);
+    await this.loadInventionsData();
+    if (typeof AOS !== 'undefined') {
+      AOS.refresh();
     }
   }
 }
 
-customElements.define('timeline-component', TimelineComponent);
+if (!customElements.get('timeline-component')) {
+  customElements.define('timeline-component', TimelineComponent);
+}
